@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CRM">
+  <meta name="theme-color" content="#0d0f12">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <title>CRM Майстерня</title>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --card: #161a20;
+      --card-border: #262c36;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --input-bg: #0f1216;
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color-scheme: dark;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, sans-serif;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
+    }
+
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 1000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+    }
+    .pin-box {
+      background: var(--card); border: 1px solid var(--card-border);
+      padding: 26px 22px; border-radius: 20px; width: 100%; max-width: 360px; text-align: center;
+    }
+    .pin-box h2 { margin: 0 0 6px; font-size: 20px; }
+    .pin-box p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .pin-input {
+      width: 100%; padding: 14px; font-size: 24px; text-align: center;
+      letter-spacing: 8px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--input-bg); color: var(--text); margin-bottom: 12px;
+    }
+    .api-url-wrap { text-align: left; margin-bottom: 12px; }
+    .api-url-wrap label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .api-url-input {
+      width: 100%; padding: 11px 12px; font-size: 13px; border-radius: 12px;
+      border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);
+    }
+    .text-link-btn {
+      background: none; border: none; color: var(--muted); font-size: 12px;
+      margin-top: 12px; cursor: pointer; text-decoration: underline;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(13, 15, 18, 0.94);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+      border-bottom: 1px solid var(--card-border);
+      transition: transform 0.24s ease;
+      will-change: transform;
+    }
+    header.header-hidden {
+      transform: translateY(-110%);
+    }
+    .header-inner { max-width: 720px; margin: 0 auto; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .header-top h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+      padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .icon-btn.accent-outline { border-color: rgba(59,130,246,0.5); color: #60a5fa; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 7px 9px;
+    }
+    .kpi-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .kpi-val { font-size: 14px; font-weight: 700; }
+    .kpi-val.profit { color: var(--green); }
+
+    .search-bar {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: var(--card);
+      color: var(--text); font-size: 14px; margin-bottom: 8px;
+    }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 12px; border-radius: 18px; font-size: 12px; font-weight: 500;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
+      white-space: nowrap; cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .container {
+      max-width: 720px; margin: 0 auto;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .order-card {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .service-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .status-select {
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: none; cursor: pointer; appearance: none; text-align: center;
+    }
+    .st-work { background: rgba(59, 130, 246, 0.25); color: #60a5fa; border: 1px solid #3b82f6; }
+    .st-wait { background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid #f59e0b; }
+    .st-ready { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; border: 1px solid #8b5cf6; }
+    .st-done { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid #10b981; }
+
+    .client-row { font-size: 14px; color: var(--text); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .phone-copy { color: #93c5fd; cursor: pointer; text-decoration: underline dotted rgba(147,197,253,0.45); }
+    .date-tag { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .comment-box {
+      font-size: 13px; color: var(--muted); background: var(--input-bg);
+      padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--card-border);
+    }
+
+    .photo-chip {
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--input-bg); border: 1px solid var(--card-border); color: #93c5fd;
+      cursor: pointer;
+    }
+    .photo-chip img {
+      width: 30px; height: 30px; border-radius: 6px; object-fit: cover; background: #1e293b;
+    }
+    .photo-chip.legacy { color: var(--muted); cursor: default; }
+
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; }
+    .act-btn {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 9px 6px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      text-decoration: none; color: var(--text); background: var(--input-bg);
+      border: 1px solid var(--card-border); cursor: pointer;
+    }
+    .act-btn.tg { color: #38bdf8; }
+    .act-btn.vb { color: #a78bfa; }
+    .act-btn.disabled { opacity: 0.35; pointer-events: none; }
+
+    .money-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 8px; border-top: 1px solid var(--card-border); font-size: 13px;
+    }
+    .money-profit { font-weight: 700; color: var(--green); }
+    .money-profit.neg { color: var(--red); }
+
+    .fab-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(13, 15, 18, 0.98) 55%, rgba(13, 15, 18, 0));
+      pointer-events: none;
+      z-index: 40;
+    }
+    .fab {
+      display: block; width: 100%; max-width: 688px; margin: 0 auto; pointer-events: auto;
+      background: var(--accent); color: #fff; border: none; border-radius: 16px;
+      padding: 15px; font-size: 16px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.38); cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 200;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); width: 100%; max-width: 500px;
+      border-radius: 24px 24px 0 0; padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+      max-height: 92dvh; overflow-y: auto; border-top: 1px solid var(--card-border);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+      .modal {
+        border-radius: 22px;
+        border: 1px solid var(--card-border);
+        padding: 22px 22px 24px;
+        max-height: 88dvh;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .form-group { margin-bottom: 12px; min-width: 0; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; max-width: 100%; min-width: 0;
+      padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--input-bg); color: var(--text); font-size: 15px;
+    }
+
+    input[type="date"].form-control {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 9px 8px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 40px;
+      color-scheme: dark;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .btn-primary {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+      margin-top: 8px; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: default; }
+    .btn-danger {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--red);
+      background: transparent; color: var(--red); font-size: 14px; font-weight: 600;
+      margin-top: 10px; cursor: pointer;
+    }
+
+    .photo-upload-row { display: flex; gap: 8px; align-items: center; }
+    .photo-pick-btn {
+      flex: 1; padding: 11px 12px; border-radius: 12px;
+      border: 1px dashed var(--card-border); background: var(--input-bg);
+      color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .photo-remove-btn {
+      padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(239,68,68,0.5);
+      background: rgba(239,68,68,0.12); color: var(--red); font-size: 14px; cursor: pointer;
+      display: none;
+    }
+    .photo-preview-wrap {
+      margin-top: 8px; display: none; align-items: center; gap: 10px;
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      padding: 8px; border-radius: 12px;
+    }
+    .photo-preview-wrap img {
+      width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #1e293b;
+    }
+    .photo-status { font-size: 12px; color: var(--muted); line-height: 1.3; }
+
+    .preset-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+    .preset-btn {
+      padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--input-bg); border: 1px solid var(--card-border); color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-align: center;
+    }
+    .preset-btn.active { background: rgba(59,130,246,0.2); border-color: var(--accent); color: #60a5fa; }
+
+    .stat-hero {
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(59,130,246,0.1));
+      border: 1px solid rgba(16,185,129,0.35); border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    }
+    .stat-hero-val { font-size: 26px; font-weight: 800; color: var(--green); }
+    .stat-box {
+      background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 12px;
+    }
+    .stat-box-val { font-size: 18px; font-weight: 700; margin-top: 4px; }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 13px;
+    }
+    .loader { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+
+    #photoLightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 300;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+      gap: 14px;
+    }
+    #photoLightbox.open { display: flex; }
+    #lightboxLoader { color: var(--muted); font-size: 15px; display: none; }
+    #lightboxImg {
+      max-width: 100%; max-height: 78dvh; border-radius: 14px;
+      border: 1px solid var(--card-border); object-fit: contain; background: #111;
+      display: none;
+    }
+
+    #toast {
+      position: fixed; bottom: calc(88px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); background: #1e293b; color: #f8fafc;
+      border: 1px solid var(--card-border); padding: 9px 16px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 400; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen">
+    <div class="pin-box">
+      <h2>CRM Майстерня</h2>
+      <p>Підключення до бази Google Таблиці «пайка»</p>
+
+      <div class="api-url-wrap" id="apiUrlWrap">
+        <label>Посилання Apps Script (закінчується на /exec)</label>
+        <input type="url" id="apiUrlInput" class="api-url-input" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+
+      <input type="password" inputmode="numeric" maxlength="6" id="pinInput" class="pin-input" placeholder="••••">
+      <button class="btn-primary" id="loginBtn" disabled>Завантаження...</button>
+      <p id="pinError" style="color: var(--red); margin-top: 12px; font-size: 13px; line-height: 1.4; display: none; word-break: break-word;"></p>
+      <button type="button" class="text-link-btn" id="toggleApiBtn" style="display: none;">⚙️ Змінити адресу сервера</button>
+    </div>
+  </div>
+
+  <header id="mainHeader">
+    <div class="header-inner">
+      <div class="header-top">
+        <h1>Замовлення</h1>
+        <div class="header-actions">
+          <button class="icon-btn accent-outline" id="btnAnalytics">📊 Аналітика</button>
+          <button class="icon-btn" id="btnRefresh" title="Оновити">↻</button>
+          <button class="icon-btn" id="btnLogout" title="Вийти / Сервер">⚙️</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">В роботі</div>
+          <div class="kpi-val" id="kpiActive">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Виручка</div>
+          <div class="kpi-val" id="kpiRevenue">0 ₴</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Прибуток</div>
+          <div class="kpi-val profit" id="kpiProfit">0 ₴</div>
+        </div>
+      </div>
+
+      <input type="search" id="searchInput" class="search-bar" placeholder="Пошук: клієнт, телефон, акумулятор...">
+
+      <div class="filters" id="filterPills">
+        <div class="pill active" data-st="ALL">Всі</div>
+        <div class="pill" data-st="В роботі">В роботі</div>
+        <div class="pill" data-st="Очікує запчастини">Очікує</div>
+        <div class="pill" data-st="Готово">Готово</div>
+        <div class="pill" data-st="Виконано">Виконано</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container" id="ordersList">
+    <div class="loader">Завантаження бази...</div>
+  </div>
+
+  <div class="fab-wrap">
+    <button class="fab" id="btnAdd">+ Нове замовлення</button>
+  </div>
+
+  <div id="toast">Скопійовано</div>
+
+  <!-- Модальне вікно замовлення -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Нове замовлення</h3>
+        <button class="icon-btn" id="btnCloseOrder">✕</button>
+      </div>
+
+      <input type="hidden" id="editId">
+
+      <div class="form-group">
+        <label>Послуга / Акумулятор *</label>
+        <input type="text" id="fService" class="form-control" placeholder="Напр: Перепаковка Makita 18V 5Ah">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Клієнт (Ім'я / OLX)</label>
+          <input type="text" id="fClient" class="form-control" placeholder="Андрій">
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input type="tel" id="fPhone" class="form-control" placeholder="+38067..." value="+380">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Реалізована ціна (грн)</label>
+          <input type="number" inputmode="decimal" id="fPrice" class="form-control" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Собівартість (грн)</label>
+          <input type="number" inputmode="decimal" id="fCost" class="form-control" placeholder="0">
+        </div>
+      </div>
+
+      <div style="font-size: 13px; color: var(--green); margin-bottom: 12px; font-weight: 600;" id="profitPreview">
+        Чистий прибуток: 0 ₴
+      </div>
+
+      <div class="form-group">
+        <label>Статус замовлення</label>
+        <select id="fStatus" class="form-control">
+          <option value="В роботі">В роботі</option>
+          <option value="Очікує запчастини">Очікує запчастини</option>
+          <option value="Готово">Готово</option>
+          <option value="Виконано">Виконано</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Коментарі (банки, BMS, доставка)</label>
+        <input type="text" id="fComment" class="form-control" placeholder="Напр: 5S2P Samsung 25R + плата">
+      </div>
+
+      <div class="form-group">
+        <label>Фото замовлення (камера або галерея)</label>
+        <input type="file" id="fPhotoInput" accept="image/*" style="display: none;">
+        <div class="photo-upload-row">
+          <button type="button" class="photo-pick-btn" id="btnPickPhoto">📷 Додати фото</button>
+          <button type="button" class="photo-remove-btn" id="btnRemovePhoto">🗑</button>
+        </div>
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="photoPreviewImg" src="" alt="Фото">
+          <div class="photo-status" id="photoStatus"></div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="saveBtn">Зберегти замовлення</button>
+      <button class="btn-danger" id="deleteBtn" style="display: none;">Видалити замовлення</button>
+    </div>
+  </div>
+
+  <!-- Модальне вікно аналітики -->
+  <div class="modal-backdrop" id="analyticsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📊 Аналітика за період</h3>
+        <button class="icon-btn" id="btnCloseAnalytics">✕</button>
+      </div>
+
+      <div class="preset-row" id="presetRow">
+        <button class="preset-btn" data-p="month">Цей міс.</button>
+        <button class="preset-btn" data-p="prevMonth">Минулий</button>
+        <button class="preset-btn" data-p="year">Цей рік</button>
+        <button class="preset-btn active" data-p="all">Весь час</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="form-group" style="margin:0;">
+          <label>Від дати</label>
+          <input type="date" id="anFrom" class="form-control">
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>До дати</label>
+          <input type="date" id="anTo" class="form-control">
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Рахувати тільки «Виконано» та «Готово»</span>
+        <input type="checkbox" id="anOnlyDone" style="width:18px; height:18px;">
+      </div>
+
+      <div class="stat-hero">
+        <div style="font-size:12px; color:#a7f3d0; margin-bottom:4px;">ЧИСТИЙ ПРИБУТОК ЗА ПЕРІОД</div>
+        <div class="stat-hero-val" id="anProfit">0 ₴</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;" id="anMargin">Рентабельність: 0%</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="stat-box">
+          <div class="kpi-label">Виручка (каса)</div>
+          <div class="stat-box-val" id="anRevenue">0 ₴</div>
+        </div>
+        <div class="stat-box">
+          <div class="kpi-label">Видатки (собівартість)</div>
+          <div class="stat-box-val" style="color: var(--amber);" id="anCost">0 ₴</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="kpi-label">Унікальних клієнтів</div>
+          <div class="stat-box-val" id="anClients">0</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="anOrdersCount">Замовлень: 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="kpi-label">Середній чек</div>
+          <div class="stat-box-val" id="anAvgCheck">0 ₴</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="anAvgProfit">Прибуток з 1 зам.: 0 ₴</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Вбудований повноекранний перегляд фото -->
+  <div id="photoLightbox">
+    <div id="lightboxLoader">Завантаження фото...</div>
+    <img id="lightboxImg" src="" alt="Фото замовлення">
+    <button class="icon-btn" id="btnCloseLightbox" style="padding: 10px 22px; font-size: 15px;">Закрити ✕</button>
+  </div>
+
+  <script>
+    (function() {
+      /*
+       * Можеш залишити DEFAULT_API_URL порожнім (рекомендовано для публічного GitHub —
+       * тоді посилання /exec вводиться 1 раз на телефоні та зберігається локально)
+       * АБО вписати сюди своє посилання https://script.google.com/macros/s/.../exec
+       */
+      var DEFAULT_API_URL = "";
+
+      var PIN_STORAGE_KEY = "crm_pin_gh_v1";
+      var API_STORAGE_KEY = "crm_api_url_gh_v1";
+
+      var apiUrl = "";
+      var allOrders = [];
+      var currentFilter = "ALL";
+      var userPin = "";
+      var pendingPhotoData = "";
+      var removeExistingPhoto = false;
+      var toastTimer = null;
+      var photoCache = {};
+      var photoInFlight = {};
+
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      function safeGet(k) { try { return window.localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+      function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+      function safeDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { el.classList.remove("show"); }, 1800);
+      }
+
+      function showPinError(msg) {
+        var el = document.getElementById("pinError");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtMoney(num) {
+        return Math.round(Number(num) || 0).toLocaleString("uk-UA") + " ₴";
+      }
+
+      function fmtProfit(num) {
+        var n = Math.round(Number(num) || 0);
+        return (n >= 0 ? "+" : "") + n.toLocaleString("uk-UA") + " ₴";
+      }
+
+      function isDriveUrl(url) {
+        var s = String(url || "");
+        return /\/d\/([a-zA-Z0-9_-]+)/.test(s) || /[?&]id=([a-zA-Z0-9_-]+)/.test(s);
+      }
+
+      function compressImage(file, maxSide, quality) {
+        return new Promise(function(resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            var img = new Image();
+            img.onload = function() {
+              var w = img.width;
+              var h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round(h * maxSide / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round(w * maxSide / h);
+                  h = maxSide;
+                }
+              }
+              var canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                resolve(canvas.toDataURL("image/jpeg", quality));
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.onerror = function() { reject(new Error("Не вдалося обробити зображення")); };
+            img.src = ev.target.result;
+          };
+          reader.onerror = function() { reject(new Error("Не вдалося прочитати файл")); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function apiCall(action, payload) {
+        payload = payload || {};
+        if (!apiUrl || apiUrl.indexOf("script.google.com") === -1) {
+          return Promise.reject(new Error("Встав коректне посилання Apps Script (закінчується на /exec)"));
+        }
+
+        var bodyObj = { action: action, pin: userPin };
+        for (var k in payload) {
+          if (Object.prototype.hasOwnProperty.call(payload, k)) bodyObj[k] = payload[k];
+        }
+
+        return fetch(apiUrl, {
+          method: "POST",
+          credentials: "omit",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(bodyObj)
+        }).then(function(resp) {
+          return resp.text();
+        }).then(function(text) {
+          if (text && text.trim().charAt(0) === "{") {
+            var json = JSON.parse(text);
+            if (!json.ok) throw new Error(json.error || "Помилка сервера");
+            return json.data;
+          }
+          throw new Error("Сервер повернув HTML замість даних. Перевір, щоб у розгортанні Apps Script було «Хто має доступ: Усі».");
+        }).catch(function(err) {
+          var m = (err && err.message) ? err.message : String(err);
+          if (m === "Failed to fetch" || m === "Load failed" || m.indexOf("NetworkError") !== -1) {
+            throw new Error("Немає зв'язку з сервером. Перевір інтернет, посилання /exec та доступ «Усі» в Apps Script.");
+          }
+          throw err;
+        });
+      }
+
+      function fetchPhotoData(url) {
+        if (!url) return Promise.reject(new Error("Немає фото"));
+        if (photoCache[url]) return Promise.resolve(photoCache[url]);
+        if (photoInFlight[url]) return photoInFlight[url];
+
+        photoInFlight[url] = apiCall("getPhoto", { url: url }).then(function(dataUrl) {
+          photoCache[url] = dataUrl;
+          delete photoInFlight[url];
+          return dataUrl;
+        }).catch(function(err) {
+          delete photoInFlight[url];
+          throw err;
+        });
+        return photoInFlight[url];
+      }
+
+      function hydrateCardThumbnails() {
+        var chips = document.querySelectorAll(".view-photo-btn");
+        for (var i = 0; i < chips.length; i++) {
+          (function(chip) {
+            var url = chip.getAttribute("data-url");
+            if (!url) return;
+            fetchPhotoData(url).then(function(dataUrl) {
+              var img = chip.querySelector("img");
+              var ico = chip.querySelector(".photo-ico");
+              if (img) {
+                img.src = dataUrl;
+                img.style.display = "block";
+              }
+              if (ico) ico.style.display = "none";
+            }).catch(function() {});
+          })(chips[i]);
+        }
+      }
+
+      function openPhotoInApp(url) {
+        var box = document.getElementById("photoLightbox");
+        var img = document.getElementById("lightboxImg");
+        var loader = document.getElementById("lightboxLoader");
+        box.classList.add("open");
+
+        if (photoCache[url]) {
+          loader.style.display = "none";
+          img.src = photoCache[url];
+          img.style.display = "block";
+          return;
+        }
+
+        img.style.display = "none";
+        img.src = "";
+        loader.textContent = "Завантаження фото...";
+        loader.style.display = "block";
+
+        fetchPhotoData(url).then(function(dataUrl) {
+          loader.style.display = "none";
+          img.src = dataUrl;
+          img.style.display = "block";
+        }).catch(function(err) {
+          loader.textContent = "Помилка завантаження фото: " + (err.message || "");
+        });
+      }
+
+      function updateKPI() {
+        var active = 0, revenue = 0, profit = 0;
+        allOrders.forEach(function(o) {
+          if (o.status === "В роботі" || o.status === "Очікує запчастини") active++;
+          revenue += Number(o.price) || 0;
+          profit += Number(o.profit) || 0;
+        });
+        document.getElementById("kpiActive").textContent = active;
+        document.getElementById("kpiRevenue").textContent = fmtMoney(revenue);
+        document.getElementById("kpiProfit").textContent = fmtMoney(profit);
+      }
+
+      function getStatusClass(st) {
+        if (st === "В роботі") return "st-work";
+        if (st === "Очікує запчастини") return "st-wait";
+        if (st === "Готово") return "st-ready";
+        return "st-done";
+      }
+
+      function renderOrders() {
+        var q = document.getElementById("searchInput").value.toLowerCase().trim();
+        var filtered = allOrders.filter(function(o) {
+          var matchStatus = currentFilter === "ALL" || o.status === currentFilter;
+          var matchQuery = !q ||
+            String(o.client || "").toLowerCase().indexOf(q) !== -1 ||
+            String(o.phone || "").toLowerCase().indexOf(q) !== -1 ||
+            String(o.service || "").toLowerCase().indexOf(q) !== -1 ||
+            String(o.comment || "").toLowerCase().indexOf(q) !== -1;
+          return matchStatus && matchQuery;
+        });
+
+        var listEl = document.getElementById("ordersList");
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="loader">Замовлень не знайдено</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function(o) {
+          var cleanDigits = String(o.phone || "").replace(/\D/g, "");
+          var hasPhone = cleanDigits.length >= 10;
+          var tgLink = hasPhone ? ("https://t.me/+" + cleanDigits) : "#";
+          var vbLink = hasPhone
+            ? (isIOS ? ("viber://add?number=" + cleanDigits) : ("viber://chat?number=%2B" + cleanDigits))
+            : "#";
+          var telLink = hasPhone ? ("tel:+" + cleanDigits) : "#";
+          var disClass = hasPhone ? "" : "disabled";
+          var safeId = escapeHtml(o.id);
+
+          var clientHtml = "";
+          if (hasPhone && o.client !== o.phone) {
+            clientHtml = '<strong>' + escapeHtml(o.client) + '</strong> • <span class="phone-copy" data-phone="+' + cleanDigits + '">' + escapeHtml(o.phone) + '</span>';
+          } else if (hasPhone) {
+            clientHtml = '<span class="phone-copy" data-phone="+' + cleanDigits + '"><strong>' + escapeHtml(o.phone) + '</strong></span>';
+          } else {
+            clientHtml = '<strong>' + escapeHtml(o.client) + '</strong>';
+          }
+
+          var commentHtml = o.comment ? ('<div class="comment-box">' + escapeHtml(o.comment) + "</div>") : "";
+
+          var photoHtml = "";
+          if (o.photo) {
+            if (isDriveUrl(o.photo)) {
+              var cached = photoCache[o.photo] || "";
+              photoHtml = '<button type="button" class="photo-chip view-photo-btn" data-url="' + escapeHtml(o.photo) + '">' +
+                '<img src="' + cached + '" style="' + (cached ? "display:block;" : "display:none;") + '" alt="">' +
+                '<span class="photo-ico" style="' + (cached ? "display:none;" : "") + '">🖼</span>' +
+                '<span>Переглянути фото</span>' +
+              '</button>';
+            } else {
+              photoHtml = '<div class="photo-chip legacy">📎 Старе фото (AppSheet)</div>';
+            }
+          }
+
+          var profNum = Number(o.profit) || 0;
+          var profClass = profNum < 0 ? "money-profit neg" : "money-profit";
+
+          return '<div class="order-card">' +
+            '<div class="card-head">' +
+              '<div class="service-title">' + escapeHtml(o.service || "Без опису послуги") + '</div>' +
+              '<select class="status-select ' + getStatusClass(o.status) + '" data-id="' + safeId + '">' +
+                '<option value="В роботі"' + (o.status === "В роботі" ? " selected" : "") + '>В роботі</option>' +
+                '<option value="Очікує запчастини"' + (o.status === "Очікує запчастини" ? " selected" : "") + '>Очікує</option>' +
+                '<option value="Готово"' + (o.status === "Готово" ? " selected" : "") + '>Готово</option>' +
+                '<option value="Виконано"' + (o.status === "Виконано" ? " selected" : "") + '>Виконано</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="client-row">' +
+              '<span>' + clientHtml + '</span>' +
+              '<span class="date-tag">' + escapeHtml(o.date) + '</span>' +
+            '</div>' +
+            commentHtml +
+            photoHtml +
+            '<div class="actions-row">' +
+              '<a href="' + telLink + '" class="act-btn ' + disClass + '">📞 Дзвінок</a>' +
+              '<a href="' + tgLink + '" target="_blank" rel="noopener" class="act-btn tg ' + disClass + '">✈️ TG</a>' +
+              '<a href="' + vbLink + '" class="act-btn vb ' + disClass + '">💬 Viber</a>' +
+              '<button class="act-btn edit-btn" data-id="' + safeId + '">✏️</button>' +
+            '</div>' +
+            '<div class="money-row">' +
+              '<span style="color: var(--muted);">Ціна: ' + fmtMoney(o.price) + ' | Собівартість: ' + fmtMoney(o.cost) + '</span>' +
+              '<span class="' + profClass + '">' + fmtProfit(profNum) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        hydrateCardThumbnails();
+      }
+
+      function loadOrders(isLogin) {
+        var btn = document.getElementById("loginBtn");
+        document.getElementById("ordersList").innerHTML = '<div class="loader">Синхронізація з таблицею «пайка»...</div>';
+        apiCall("getOrders").then(function(data) {
+          btn.disabled = false;
+          btn.textContent = "Увійти";
+          safeSet(PIN_STORAGE_KEY, userPin);
+          safeSet(API_STORAGE_KEY, apiUrl);
+          document.getElementById("lockScreen").style.display = "none";
+          allOrders = data || [];
+          updateKPI();
+          renderOrders();
+        }).catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Увійти";
+          var msg = (err && err.message) ? err.message : "Помилка підключення";
+          if (isLogin || document.getElementById("lockScreen").style.display !== "none") {
+            showPinError(msg);
+            if (msg.indexOf("PIN") !== -1) safeDel(PIN_STORAGE_KEY);
+          } else {
+            alert("Помилка: " + msg);
+          }
+        });
+      }
+
+      function unlockApp() {
+        var urlInputVal = document.getElementById("apiUrlInput").value.trim();
+        var pinVal = document.getElementById("pinInput").value.trim();
+        var btn = document.getElementById("loginBtn");
+
+        if (urlInputVal) {
+          apiUrl = urlInputVal;
+        }
+        if (!apiUrl || apiUrl.indexOf("script.google.com") === -1) {
+          document.getElementById("apiUrlWrap").style.display = "block";
+          showPinError("Встав посилання свого вебзастосунку Apps Script (/exec)");
+          return;
+        }
+        if (!pinVal) {
+          showPinError("Введи PIN-код");
+          return;
+        }
+        document.getElementById("pinError").style.display = "none";
+        btn.disabled = true;
+        btn.textContent = "Перевірка...";
+        userPin = pinVal;
+        loadOrders(true);
+      }
+
+      function calcPreview() {
+        var p = Number(document.getElementById("fPrice").value) || 0;
+        var c = Number(document.getElementById("fCost").value) || 0;
+        var el = document.getElementById("profitPreview");
+        el.textContent = "Чистий прибуток: " + fmtMoney(p - c);
+        el.style.color = (p - c) < 0 ? "var(--red)" : "var(--green)";
+      }
+
+      function resetPhotoUI(existingUrl) {
+        pendingPhotoData = "";
+        removeExistingPhoto = false;
+        document.getElementById("fPhotoInput").value = "";
+
+        var wrap = document.getElementById("photoPreviewWrap");
+        var img = document.getElementById("photoPreviewImg");
+        var status = document.getElementById("photoStatus");
+        var pickBtn = document.getElementById("btnPickPhoto");
+        var remBtn = document.getElementById("btnRemovePhoto");
+
+        if (existingUrl) {
+          wrap.style.display = "flex";
+          pickBtn.textContent = "📷 Замінити фото";
+          remBtn.style.display = "block";
+          if (isDriveUrl(existingUrl)) {
+            img.style.display = "none";
+            status.textContent = "Завантаження збереженого фото...";
+            fetchPhotoData(existingUrl).then(function(dataUrl) {
+              img.src = dataUrl;
+              img.style.display = "block";
+              status.textContent = "Збережене фото замовлення";
+            }).catch(function() {
+              status.textContent = "Фото прикріплено";
+            });
+          } else {
+            img.src = "";
+            img.style.display = "none";
+            status.textContent = "Прикріплено старе фото (AppSheet)";
+          }
+        } else {
+          wrap.style.display = "none";
+          img.src = "";
+          status.textContent = "";
+          pickBtn.textContent = "📷 Додати фото";
+          remBtn.style.display = "none";
+        }
+      }
+
+      function openModal(order) {
+        document.getElementById("orderModal").classList.add("open");
+        if (order) {
+          document.getElementById("modalTitle").textContent = "Редагувати замовлення";
+          document.getElementById("editId").value = order.id;
+          document.getElementById("fService").value = order.service || "";
+          document.getElementById("fClient").value = (order.client === order.phone) ? "" : (order.client || "");
+          document.getElementById("fPhone").value = order.phone || "+380";
+          document.getElementById("fPrice").value = order.price || "";
+          document.getElementById("fCost").value = order.cost || "";
+          document.getElementById("fStatus").value = order.status || "В роботі";
+          document.getElementById("fComment").value = order.comment || "";
+          document.getElementById("deleteBtn").style.display = "block";
+          resetPhotoUI(order.photo || "");
+        } else {
+          document.getElementById("modalTitle").textContent = "Нове замовлення";
+          document.getElementById("editId").value = "";
+          document.getElementById("fService").value = "";
+          document.getElementById("fClient").value = "";
+          document.getElementById("fPhone").value = "+380";
+          document.getElementById("fPrice").value = "";
+          document.getElementById("fCost").value = "";
+          document.getElementById("fStatus").value = "В роботі";
+          document.getElementById("fComment").value = "";
+          document.getElementById("deleteBtn").style.display = "none";
+          resetPhotoUI("");
+        }
+        calcPreview();
+      }
+
+      function closeModal() {
+        document.getElementById("orderModal").classList.remove("open");
+      }
+
+      function submitOrder() {
+        var service = document.getElementById("fService").value.trim();
+        var client = document.getElementById("fClient").value.trim();
+        var phone = document.getElementById("fPhone").value.trim();
+        if (!service) { alert("Вкажи назву послуги або акумулятора"); return; }
+
+        var btn = document.getElementById("saveBtn");
+        btn.disabled = true;
+        btn.textContent = pendingPhotoData ? "Завантаження фото..." : "Збереження...";
+
+        var order = {
+          id: document.getElementById("editId").value,
+          service: service,
+          client: client,
+          phone: (phone === "+380") ? "" : phone,
+          price: document.getElementById("fPrice").value,
+          cost: document.getElementById("fCost").value,
+          status: document.getElementById("fStatus").value,
+          comment: document.getElementById("fComment").value,
+          photoData: pendingPhotoData,
+          removePhoto: removeExistingPhoto
+        };
+
+        apiCall("saveOrder", { order: order }).then(function(data) {
+          allOrders = data || [];
+          updateKPI();
+          renderOrders();
+          closeModal();
+        }).catch(function(err) {
+          alert("Помилка збереження: " + err.message);
+        }).finally(function() {
+          btn.disabled = false;
+          btn.textContent = "Зберегти замовлення";
+        });
+      }
+
+      function removeOrder() {
+        var id = document.getElementById("editId").value;
+        if (!id || !confirm("Видалити це замовлення з таблиці назавжди?")) return;
+        apiCall("deleteOrder", { id: id }).then(function(data) {
+          allOrders = data || [];
+          updateKPI();
+          renderOrders();
+          closeModal();
+        }).catch(function(err) {
+          alert("Помилка видалення: " + err.message);
+        });
+      }
+
+      function toIsoLocal(d) {
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function renderAnalytics() {
+        var from = document.getElementById("anFrom").value;
+        var to = document.getElementById("anTo").value;
+        var onlyDone = document.getElementById("anOnlyDone").checked;
+
+        var list = allOrders.filter(function(o) {
+          if (onlyDone && o.status !== "Виконано" && o.status !== "Готово") return false;
+          if (!o.isoDate) return true;
+          if (from && o.isoDate < from) return false;
+          if (to && o.isoDate > to) return false;
+          return true;
+        });
+
+        var rev = 0, cost = 0, prof = 0;
+        var uniqueClients = {};
+        var uniqueCount = 0;
+
+        list.forEach(function(o) {
+          rev += Number(o.price) || 0;
+          cost += Number(o.cost) || 0;
+          prof += Number(o.profit) || 0;
+          var key = o.phone ? String(o.phone).replace(/\D/g, "") : String(o.client || "").toLowerCase();
+          if (key && !uniqueClients[key]) {
+            uniqueClients[key] = true;
+            uniqueCount++;
+          }
+        });
+
+        var margin = rev > 0 ? Math.round((prof / rev) * 100) : 0;
+        var avgCheck = list.length > 0 ? rev / list.length : 0;
+        var avgProf = list.length > 0 ? prof / list.length : 0;
+
+        document.getElementById("anProfit").textContent = fmtMoney(prof);
+        document.getElementById("anMargin").textContent = "Рентабельність: " + margin + "%";
+        document.getElementById("anRevenue").textContent = fmtMoney(rev);
+        document.getElementById("anCost").textContent = fmtMoney(cost);
+        document.getElementById("anClients").textContent = uniqueCount;
+        document.getElementById("anOrdersCount").textContent = "Замовлень: " + list.length;
+        document.getElementById("anAvgCheck").textContent = fmtMoney(avgCheck);
+        document.getElementById("anAvgProfit").textContent = "Прибуток з 1 зам.: " + fmtMoney(avgProf);
+      }
+
+      function setAnalyticsPreset(type, btn) {
+        var btns = document.querySelectorAll(".preset-btn");
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+        if (btn) btn.classList.add("active");
+
+        var now = new Date();
+        var from = "2025-01-01";
+        var to = toIsoLocal(now);
+
+        if (type === "month") {
+          from = toIsoLocal(new Date(now.getFullYear(), now.getMonth(), 1));
+        } else if (type === "prevMonth") {
+          from = toIsoLocal(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+          to = toIsoLocal(new Date(now.getFullYear(), now.getMonth(), 0));
+        } else if (type === "year") {
+          from = now.getFullYear() + "-01-01";
+        }
+
+        document.getElementById("anFrom").value = from;
+        document.getElementById("anTo").value = to;
+        renderAnalytics();
+      }
+
+      /* Автоприховування шапки при скролі вниз */
+      var lastScrollY = 0;
+      var mainHeader = document.getElementById("mainHeader");
+      var searchInput = document.getElementById("searchInput");
+
+      window.addEventListener("scroll", function() {
+        var currentY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        if (currentY <= 20) {
+          mainHeader.classList.remove("header-hidden");
+          lastScrollY = currentY;
+          return;
+        }
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (currentY >= maxScroll - 16) return;
+
+        var diff = currentY - lastScrollY;
+        if (Math.abs(diff) < 12) return;
+
+        if (diff > 0 && currentY > 90 && document.activeElement !== searchInput) {
+          mainHeader.classList.add("header-hidden");
+        } else if (diff < 0) {
+          mainHeader.classList.remove("header-hidden");
+        }
+        lastScrollY = currentY;
+      }, { passive: true });
+
+      /* Події фото */
+      document.getElementById("btnPickPhoto").addEventListener("click", function() {
+        document.getElementById("fPhotoInput").click();
+      });
+
+      document.getElementById("fPhotoInput").addEventListener("change", function(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var pickBtn = document.getElementById("btnPickPhoto");
+        pickBtn.textContent = "Стиснення фото...";
+
+        compressImage(file, 1280, 0.78).then(function(dataUrl) {
+          pendingPhotoData = dataUrl;
+          removeExistingPhoto = false;
+          var kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+          var img = document.getElementById("photoPreviewImg");
+          img.src = dataUrl;
+          img.style.display = "block";
+          document.getElementById("photoStatus").textContent = "Нове фото готове (~" + kb + " КБ)";
+          document.getElementById("photoPreviewWrap").style.display = "flex";
+          document.getElementById("btnRemovePhoto").style.display = "block";
+          pickBtn.textContent = "📷 Замінити фото";
+        }).catch(function(err) {
+          pickBtn.textContent = "📷 Додати фото";
+          alert(err.message || "Помилка обробки фото");
+        });
+      });
+
+      document.getElementById("btnRemovePhoto").addEventListener("click", function() {
+        pendingPhotoData = "";
+        removeExistingPhoto = true;
+        document.getElementById("fPhotoInput").value = "";
+        document.getElementById("photoPreviewWrap").style.display = "none";
+        document.getElementById("btnRemovePhoto").style.display = "none";
+        document.getElementById("btnPickPhoto").textContent = "📷 Додати фото";
+      });
+
+      document.getElementById("btnCloseLightbox").addEventListener("click", function() {
+        document.getElementById("photoLightbox").classList.remove("open");
+      });
+      document.getElementById("photoLightbox").addEventListener("click", function(e) {
+        if (e.target === this) this.classList.remove("open");
+      });
+
+      /* Налаштування сервера та вихід */
+      document.getElementById("toggleApiBtn").addEventListener("click", function() {
+        var w = document.getElementById("apiUrlWrap");
+        w.style.display = (w.style.display === "none") ? "block" : "none";
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", function() {
+        if (!confirm("Вийти з акаунта або змінити адресу сервера?")) return;
+        safeDel(PIN_STORAGE_KEY);
+        userPin = "";
+        document.getElementById("pinInput").value = "";
+        document.getElementById("apiUrlInput").value = apiUrl;
+        document.getElementById("apiUrlWrap").style.display = "block";
+        document.getElementById("pinError").style.display = "none";
+        document.getElementById("lockScreen").style.display = "flex";
+      });
+
+      /* Основні події */
+      var loginBtn = document.getElementById("loginBtn");
+      loginBtn.addEventListener("click", unlockApp);
+      document.getElementById("pinInput").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") unlockApp();
+      });
+      document.getElementById("apiUrlInput").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") document.getElementById("pinInput").focus();
+      });
+
+      document.getElementById("btnRefresh").addEventListener("click", function() { loadOrders(false); });
+      document.getElementById("btnAdd").addEventListener("click", function() { openModal(null); });
+      document.getElementById("btnCloseOrder").addEventListener("click", closeModal);
+      document.getElementById("saveBtn").addEventListener("click", submitOrder);
+      document.getElementById("deleteBtn").addEventListener("click", removeOrder);
+      document.getElementById("fPrice").addEventListener("input", calcPreview);
+      document.getElementById("fCost").addEventListener("input", calcPreview);
+      searchInput.addEventListener("input", renderOrders);
+
+      document.getElementById("filterPills").addEventListener("click", function(e) {
+        var pill = e.target.closest(".pill");
+        if (!pill) return;
+        currentFilter = pill.getAttribute("data-st");
+        var allPills = document.querySelectorAll(".pill");
+        for (var i = 0; i < allPills.length; i++) allPills[i].classList.remove("active");
+        pill.classList.add("active");
+        renderOrders();
+      });
+
+      document.getElementById("ordersList").addEventListener("change", function(e) {
+        if (e.target.classList.contains("status-select")) {
+          var id = e.target.getAttribute("data-id");
+          var st = e.target.value;
+          apiCall("updateOrderStatus", { id: id, status: st }).then(function(data) {
+            allOrders = data || [];
+            updateKPI();
+            renderOrders();
+          }).catch(function(err) {
+            alert("Помилка: " + err.message);
+          });
+        }
+      });
+
+      document.getElementById("ordersList").addEventListener("click", function(e) {
+        var copyEl = e.target.closest(".phone-copy");
+        if (copyEl) {
+          var ph = copyEl.getAttribute("data-phone");
+          if (ph && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ph).then(function() {
+              showToast("📋 Скопійовано: " + ph);
+            }).catch(function() {});
+          }
+          return;
+        }
+        var photoBtn = e.target.closest(".view-photo-btn");
+        if (photoBtn) {
+          openPhotoInApp(photoBtn.getAttribute("data-url"));
+          return;
+        }
+        var editBtn = e.target.closest(".edit-btn");
+        if (!editBtn) return;
+        var id = editBtn.getAttribute("data-id");
+        var found = allOrders.find(function(x) { return String(x.id) === String(id); });
+        openModal(found || null);
+      });
+
+      document.getElementById("btnAnalytics").addEventListener("click", function() {
+        document.getElementById("analyticsModal").classList.add("open");
+        var allBtn = document.querySelector('.preset-btn[data-p="all"]');
+        setAnalyticsPreset("all", allBtn);
+      });
+      document.getElementById("btnCloseAnalytics").addEventListener("click", function() {
+        document.getElementById("analyticsModal").classList.remove("open");
+      });
+      document.getElementById("presetRow").addEventListener("click", function(e) {
+        var btn = e.target.closest(".preset-btn");
+        if (!btn) return;
+        setAnalyticsPreset(btn.getAttribute("data-p"), btn);
+      });
+      document.getElementById("anFrom").addEventListener("change", renderAnalytics);
+      document.getElementById("anTo").addEventListener("change", renderAnalytics);
+      document.getElementById("anOnlyDone").addEventListener("change", renderAnalytics);
+
+      document.getElementById("orderModal").addEventListener("click", function(e) {
+        if (e.target === this) closeModal();
+      });
+      document.getElementById("analyticsModal").addEventListener("click", function(e) {
+        if (e.target === this) document.getElementById("analyticsModal").classList.remove("open");
+      });
+
+      /* Ініціалізація адреси сервера та PIN */
+      var savedApi = safeGet(API_STORAGE_KEY);
+      apiUrl = savedApi || DEFAULT_API_URL;
+      if (apiUrl) {
+        document.getElementById("apiUrlInput").value = apiUrl;
+        document.getElementById("apiUrlWrap").style.display = "none";
+        document.getElementById("toggleApiBtn").style.display = "inline-block";
+      } else {
+        document.getElementById("apiUrlWrap").style.display = "block";
+      }
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Увійти";
+
+      var savedPin = safeGet(PIN_STORAGE_KEY);
+      if (apiUrl && savedPin) {
+        document.getElementById("pinInput").value = savedPin;
+        unlockApp();
+      }
+    })();
+  </script>
+</body>
+</html>
