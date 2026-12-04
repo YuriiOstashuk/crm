@@ -74,12 +74,13 @@
       margin-top: 12px; cursor: pointer; text-decoration: underline;
     }
 
+    /* Компактна шапка без KPI-рядка */
     header {
       position: sticky; top: 0; z-index: 50;
       background: rgba(13, 15, 18, 0.94);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
-      padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
       border-bottom: 1px solid var(--card-border);
       transition: transform 0.24s ease;
       will-change: transform;
@@ -88,36 +89,78 @@
       transform: translateY(-110%);
     }
     .header-inner { max-width: 720px; margin: 0 auto; }
-    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .header-top h1 { margin: 0; font-size: 19px; font-weight: 700; }
-    .header-actions { display: flex; gap: 6px; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
     .icon-btn {
       background: var(--card); border: 1px solid var(--card-border); color: var(--text);
       padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 34px;
     }
     .icon-btn.accent-outline { border-color: rgba(59,130,246,0.5); color: #60a5fa; }
+    .icon-btn.eye-active { border-color: rgba(16,185,129,0.55); color: #34d399; background: rgba(16,185,129,0.12); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 7px 9px;
+    /* Поле пошуку з кастомним хрестиком очищення */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 8px;
     }
-    .kpi-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
-    .kpi-val { font-size: 14px; font-weight: 700; }
-    .kpi-val.profit { color: var(--green); }
-
     .search-bar {
-      width: 100%; padding: 9px 12px; border-radius: 10px;
-      border: 1px solid var(--card-border); background: var(--card);
-      color: var(--text); font-size: 14px; margin-bottom: 8px;
+      width: 100%;
+      padding: 9px 38px 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      margin: 0;
+      -webkit-appearance: none;
+      appearance: none;
     }
+    .search-bar::-webkit-search-cancel-button,
+    .search-bar::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #2b3340;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .search-clear.visible {
+      display: flex;
+    }
+
+    /* Фільтри з вшитими лічильниками */
     .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .filters::-webkit-scrollbar { display: none; }
     .pill {
-      padding: 6px 12px; border-radius: 18px; font-size: 12px; font-weight: 500;
+      padding: 6px 11px; border-radius: 18px; font-size: 12px; font-weight: 600;
       background: var(--card); border: 1px solid var(--card-border); color: var(--muted);
-      white-space: nowrap; cursor: pointer;
+      white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-cnt {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+      background: rgba(148, 163, 184, 0.14); color: var(--text);
     }
     .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pill.active .pill-cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
     .container {
       max-width: 720px; margin: 0 auto;
@@ -170,10 +213,14 @@
 
     .money-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding-top: 8px; border-top: 1px solid var(--card-border); font-size: 13px;
+      padding-top: 8px; border-top: 1px solid var(--card-border); font-size: 13px; gap: 8px;
     }
     .money-profit { font-weight: 700; color: var(--green); }
     .money-profit.neg { color: var(--red); }
+    .money-mask-btn {
+      background: none; border: 1px solid var(--card-border); color: var(--muted);
+      border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
 
     .fab-wrap {
       position: fixed;
@@ -198,7 +245,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--card); width: 100%; max-width: 500px;
+      background: var(--card); width: 100%; max-width: 520px;
       border-radius: 24px 24px 0 0; padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
       max-height: 92dvh; overflow-y: auto; border-top: 1px solid var(--card-border);
     }
@@ -225,6 +272,11 @@
       width: 100%; max-width: 100%; min-width: 0;
       padding: 11px 12px; border-radius: 12px; border: 1px solid var(--card-border);
       background: var(--input-bg); color: var(--text); font-size: 15px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-control.tpl-warn {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
     }
 
     input[type="date"].form-control {
@@ -242,16 +294,115 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
     .btn-primary {
       width: 100%; padding: 14px; border-radius: 12px; border: none;
       background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
       margin-top: 8px; cursor: pointer;
     }
     .btn-primary:disabled { opacity: 0.55; cursor: default; }
+    .btn-secondary {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--card-border);
+      background: var(--input-bg); color: var(--text); font-size: 14px; font-weight: 600;
+      margin-top: 8px; cursor: pointer;
+    }
     .btn-danger {
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--red);
       background: transparent; color: var(--red); font-size: 14px; font-weight: 600;
       margin-top: 10px; cursor: pointer;
+    }
+
+    .tpl-bar-wrap {
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+    }
+    .tpl-bar-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-size: 11px; color: var(--muted); font-weight: 600;
+    }
+    .tpl-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+    }
+    .tpl-strip::-webkit-scrollbar { display: none; }
+    .tpl-pill {
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--text);
+      white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .tpl-pill span.tpl-p { color: #60a5fa; font-weight: 700; }
+    .tpl-pill.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .tpl-hint {
+      font-size: 11px; color: var(--amber); margin-top: 6px; display: none;
+    }
+
+    .calc-box {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--card-border);
+      display: none;
+    }
+    .calc-box.open { display: block; }
+    .calc-toggle {
+      background: none; border: none; color: #60a5fa; font-size: 11px; font-weight: 600;
+      cursor: pointer; padding: 0;
+    }
+    .mini-input {
+      width: 100%; padding: 8px 9px; border-radius: 9px; border: 1px solid var(--card-border);
+      background: var(--card); color: var(--text); font-size: 13px;
+    }
+    .mini-label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+
+    .tabs-row {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      margin-bottom: 14px; background: var(--input-bg); padding: 4px;
+      border-radius: 12px; border: 1px solid var(--card-border);
+    }
+    .tab-btn {
+      padding: 8px 6px; border-radius: 9px; border: none; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .tpl-item-card {
+      background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 11px 12px; margin-bottom: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .tpl-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tpl-item-title { font-size: 14px; font-weight: 700; }
+    .tpl-item-sub { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .tpl-item-math {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; padding-top: 6px; border-top: 1px solid rgba(38,44,54,0.8);
+    }
+    .tpl-item-actions { display: flex; gap: 6px; }
+    .sm-btn {
+      padding: 5px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--card-border); color: var(--text); cursor: pointer;
+    }
+    .sm-btn.del { color: var(--red); border-color: rgba(239,68,68,0.4); }
+
+    .tpl-editor-box {
+      background: var(--input-bg); border: 1px solid rgba(59,130,246,0.5);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px; display: none;
+    }
+    .tpl-editor-box.open { display: block; }
+    .live-preview-bar {
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; line-height: 1.45;
+      margin: 8px 0 4px; color: #a7f3d0;
+    }
+
+    .cell-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; gap: 8px;
+      align-items: center; margin-bottom: 8px;
     }
 
     .photo-upload-row { display: flex; gap: 8px; align-items: center; }
@@ -283,6 +434,7 @@
     }
     .preset-btn.active { background: rgba(59,130,246,0.2); border-color: var(--accent); color: #60a5fa; }
 
+    .kpi-label { font-size: 11px; color: var(--muted); }
     .stat-hero {
       background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(59,130,246,0.1));
       border: 1px solid rgba(16,185,129,0.35); border-radius: 16px; padding: 14px; margin-bottom: 10px;
@@ -318,7 +470,7 @@
       transform: translateX(-50%); background: #1e293b; color: #f8fafc;
       border: 1px solid var(--card-border); padding: 9px 16px; border-radius: 20px;
       font-size: 13px; font-weight: 600; z-index: 400; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease; white-space: nowrap;
+      transition: opacity 0.2s ease; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
     }
     #toast.show { opacity: 1; }
   </style>
@@ -347,35 +499,24 @@
       <div class="header-top">
         <h1>Замовлення</h1>
         <div class="header-actions">
+          <button class="icon-btn" id="btnPrivacy" title="Показати / приховати собівартість і прибуток" aria-label="Режим приватності"></button>
           <button class="icon-btn accent-outline" id="btnAnalytics">📊 Аналітика</button>
           <button class="icon-btn" id="btnRefresh" title="Оновити">↻</button>
-          <button class="icon-btn" id="btnLogout" title="Вийти / Сервер">⚙️</button>
+          <button class="icon-btn" id="btnSettings" title="Налаштування та шаблони">⚙️</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">В роботі</div>
-          <div class="kpi-val" id="kpiActive">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Виручка</div>
-          <div class="kpi-val" id="kpiRevenue">0 ₴</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Прибуток</div>
-          <div class="kpi-val profit" id="kpiProfit">0 ₴</div>
-        </div>
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-bar" placeholder="Пошук: клієнт, телефон, акумулятор..." autocomplete="off">
+        <button type="button" id="btnClearSearch" class="search-clear" aria-label="Очистити пошук">✕</button>
       </div>
-
-      <input type="search" id="searchInput" class="search-bar" placeholder="Пошук: клієнт, телефон, акумулятор...">
 
       <div class="filters" id="filterPills">
-        <div class="pill active" data-st="ALL">Всі</div>
-        <div class="pill" data-st="В роботі">В роботі</div>
-        <div class="pill" data-st="Очікує запчастини">Очікує</div>
-        <div class="pill" data-st="Готово">Готово</div>
-        <div class="pill" data-st="Виконано">Виконано</div>
+        <div class="pill active" data-st="ALL">Всі <span class="pill-cnt" id="cntAll">0</span></div>
+        <div class="pill" data-st="В роботі">В роботі <span class="pill-cnt" id="cntWork">0</span></div>
+        <div class="pill" data-st="Очікує запчастини">Очікує <span class="pill-cnt" id="cntWait">0</span></div>
+        <div class="pill" data-st="Готово">Готово <span class="pill-cnt" id="cntReady">0</span></div>
+        <div class="pill" data-st="Виконано">Виконано <span class="pill-cnt" id="cntDone">0</span></div>
       </div>
     </div>
   </header>
@@ -388,7 +529,7 @@
     <button class="fab" id="btnAdd">+ Нове замовлення</button>
   </div>
 
-  <div id="toast">Скопійовано</div>
+  <div id="toast">Готово</div>
 
   <!-- Модальне вікно замовлення -->
   <div class="modal-backdrop" id="orderModal">
@@ -399,6 +540,36 @@
       </div>
 
       <input type="hidden" id="editId">
+
+      <div class="tpl-bar-wrap" id="orderTplBar">
+        <div class="tpl-bar-head">
+          <span>⚡ Швидкі шаблони</span>
+          <button type="button" class="calc-toggle" id="btnToggleQuickCalc">🧮 Калькулятор банок</button>
+        </div>
+        <div class="tpl-strip" id="orderTplStrip"></div>
+        <div class="tpl-hint" id="tplHint">Підставлено з шаблону — перевір фактичну собівартість перед збереженням</div>
+
+        <div class="calc-box" id="quickCalcBox">
+          <div class="form-group" style="margin-bottom:8px;">
+            <span class="mini-label">Тип елемента</span>
+            <select id="qcCell" class="mini-input"></select>
+          </div>
+          <div class="grid-3">
+            <div>
+              <span class="mini-label">К-сть (шт)</span>
+              <input type="number" inputmode="numeric" id="qcQty" class="mini-input" value="0">
+            </div>
+            <div>
+              <span class="mini-label">Дод. (BMS/нік.)</span>
+              <input type="number" inputmode="decimal" id="qcExtra" class="mini-input" value="0">
+            </div>
+            <div>
+              <span class="mini-label">Робота (грн)</span>
+              <input type="number" inputmode="decimal" id="qcWork" class="mini-input" value="0">
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="form-group">
         <label>Послуга / Акумулятор *</label>
@@ -461,6 +632,99 @@
 
       <button class="btn-primary" id="saveBtn">Зберегти замовлення</button>
       <button class="btn-danger" id="deleteBtn" style="display: none;">Видалити замовлення</button>
+    </div>
+  </div>
+
+  <!-- Модальне вікно налаштувань (Шаблони, Елементи, Система) -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Налаштування</h3>
+        <button class="icon-btn" id="btnCloseSettings">✕</button>
+      </div>
+
+      <div class="tabs-row" id="settingsTabs">
+        <button type="button" class="tab-btn active" data-tab="tpl">Шаблони</button>
+        <button type="button" class="tab-btn" data-tab="cells">Елементи</button>
+        <button type="button" class="tab-btn" data-tab="sys">Система</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-tpl">
+        <div class="tpl-editor-box" id="tplEditorBox">
+          <div style="font-size:14px; font-weight:700; margin-bottom:10px;" id="tplEditorTitle">Новий шаблон</div>
+          <input type="hidden" id="tEditId">
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Назва кнопки *</label>
+              <input type="text" id="tName" class="form-control" placeholder="Напр: 10 ел. (18V)">
+            </div>
+            <div class="form-group">
+              <label>Кількість банок</label>
+              <input type="number" inputmode="numeric" id="tQty" class="form-control" value="5">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Назва послуги в замовленні *</label>
+            <input type="text" id="tService" class="form-control" placeholder="Перепаковка АКБ 18V (10 елементів)">
+          </div>
+
+          <div class="form-group">
+            <label>Тип елемента з бази</label>
+            <select id="tCellId" class="form-control"></select>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Дод. витрати (BMS, нікель, ₴)</label>
+              <input type="number" inputmode="decimal" id="tExtra" class="form-control" value="50">
+            </div>
+            <div class="form-group">
+              <label>Ціна роботи / маржа (₴)</label>
+              <input type="number" inputmode="decimal" id="tWork" class="form-control" value="350">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Автокоментар (необов'язково)</label>
+            <input type="text" id="tComment" class="form-control" placeholder="Напр: 5S2P + мідь/нікель">
+          </div>
+
+          <div class="live-preview-bar" id="tplLivePreview">
+            Собівартість: 0 ₴ | Ціна клієнту: 0 ₴
+          </div>
+
+          <div class="grid-2" style="margin-top:8px;">
+            <button type="button" class="btn-secondary" id="btnCancelTpl" style="margin-top:0;">Скасувати</button>
+            <button type="button" class="btn-primary" id="btnSaveTpl" style="margin-top:0;">Зберегти</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnAddTpl" style="margin-top:0; margin-bottom:12px;">+ Додати шаблон</button>
+        <div id="tplSettingsList"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-cells">
+        <p style="font-size:12px; color:var(--muted); margin:0 0 12px; line-height:1.4;">
+          Зміни закупівельну ціну за 1 банку тут — і всі шаблони в застосунку автоматично перерахують собівартість та ціну для клієнта.
+        </p>
+        <div id="cellsSettingsList"></div>
+        <button type="button" class="btn-secondary" id="btnAddCellRow">+ Додати тип елемента</button>
+        <button type="button" class="btn-primary" id="btnSaveCells">Зберегти ціни елементів</button>
+      </div>
+
+      <div class="tab-pane" id="tab-sys">
+        <div class="form-group">
+          <label>Адреса сервера Google Apps Script (/exec)</label>
+          <input type="url" id="sysApiUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <button type="button" class="btn-secondary" id="btnSaveSysUrl" style="margin-top:0;">Зберегти адресу сервера</button>
+        <div style="font-size:12px; color:var(--muted); margin:14px 0 6px; line-height:1.4;" id="sysSyncInfo">
+          Шаблони та ціни банок синхронізуються з аркушем «Шаблони» у Google Таблиці «пайка».
+        </div>
+        <button type="button" class="btn-danger" id="btnLogout">Вийти з акаунта</button>
+      </div>
     </div>
   </div>
 
@@ -536,22 +800,39 @@
 
   <script>
     (function() {
-      /*
-       * Можеш залишити DEFAULT_API_URL порожнім (рекомендовано для публічного GitHub —
-       * тоді посилання /exec вводиться 1 раз на телефоні та зберігається локально)
-       * АБО вписати сюди своє посилання https://script.google.com/macros/s/.../exec
-       */
       var DEFAULT_API_URL = "";
-
       var PIN_STORAGE_KEY = "crm_pin_gh_v1";
       var API_STORAGE_KEY = "crm_api_url_gh_v1";
 
+      var SVG_EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      var SVG_EYE_ON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      var DEFAULT_SETTINGS = {
+        cells: [
+          { id: "c_18650_hi", name: "18650 високотоковий (інструмент)", price: 80 },
+          { id: "c_21700_hi", name: "21700 високотоковий", price: 125 },
+          { id: "c_18650_std", name: "18650 стандарт (самокат / 42V)", price: 70 }
+        ],
+        templates: [
+          { id: "t_3", name: "3 ел. (12V)", service: "Перепаковка АКБ 12V (3 елементи)", cellId: "c_18650_hi", qty: 3, extra: 30, work: 280, comment: "3S1P + нікель/ізоляція" },
+          { id: "t_5", name: "5 ел. (18V)", service: "Перепаковка АКБ 18V (5 елементів)", cellId: "c_18650_hi", qty: 5, extra: 40, work: 360, comment: "5S1P високотокові" },
+          { id: "t_10", name: "10 ел. (18V)", service: "Перепаковка АКБ 18V (10 елементів)", cellId: "c_18650_hi", qty: 10, extra: 60, work: 340, comment: "5S2P високотокові" },
+          { id: "t_nicd", name: "Ni-Cd → Li-Ion", service: "Переробка Ni-Cd на Li-Ion + BMS", cellId: "c_18650_hi", qty: 4, extra: 160, work: 570, comment: "Перевід на Li-Ion + плата BMS" },
+          { id: "t_42v", name: "42V (10S2P)", service: "Перепаковка 42V (10S2P, 20 ел.)", cellId: "c_18650_std", qty: 20, extra: 300, work: 800, comment: "10S2P + BMS + розхідники" },
+          { id: "t_bms", name: "Заміна BMS", service: "Заміна плати BMS / діагностика", cellId: "", qty: 0, extra: 150, work: 350, comment: "Заміна плати + балансування" }
+        ]
+      };
+
       var apiUrl = "";
       var allOrders = [];
+      var appSettings = cloneObj(DEFAULT_SETTINGS);
+      var backendHasSettings = true;
       var currentFilter = "ALL";
+      var showFinance = false; /* За замовчуванням собівартість і прибуток приховані */
       var userPin = "";
       var pendingPhotoData = "";
       var removeExistingPhoto = false;
+      var lastAutoComment = "";
       var toastTimer = null;
       var photoCache = {};
       var photoInFlight = {};
@@ -559,6 +840,7 @@
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+      function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
       function safeGet(k) { try { return window.localStorage.getItem(k) || ""; } catch (e) { return ""; } }
       function safeSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
       function safeDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
@@ -568,7 +850,7 @@
         el.textContent = msg;
         el.classList.add("show");
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function() { el.classList.remove("show"); }, 1800);
+        toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2200);
       }
 
       function showPinError(msg) {
@@ -597,6 +879,50 @@
       function isDriveUrl(url) {
         var s = String(url || "");
         return /\/d\/([a-zA-Z0-9_-]+)/.test(s) || /[?&]id=([a-zA-Z0-9_-]+)/.test(s);
+      }
+
+      function updatePrivacyUI() {
+        var btn = document.getElementById("btnPrivacy");
+        btn.innerHTML = showFinance ? SVG_EYE_ON : SVG_EYE_OFF;
+        btn.classList.toggle("eye-active", showFinance);
+      }
+
+      function togglePrivacyMode() {
+        showFinance = !showFinance;
+        updatePrivacyUI();
+        renderOrders();
+        showToast(showFinance ? "👁 Собівартість і прибуток показано" : "🙈 Фінанси на картках приховано");
+      }
+
+      function findCell(cellId) {
+        var list = appSettings.cells || [];
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].id) === String(cellId)) return list[i];
+        }
+        return null;
+      }
+
+      function calcTemplate(tpl) {
+        var cell = tpl.cellId ? findCell(tpl.cellId) : null;
+        var unitPrice = cell ? (Number(cell.price) || 0) : 0;
+        var qty = Math.max(0, Number(tpl.qty) || 0);
+        var extra = Number(tpl.extra) || 0;
+        var work = Number(tpl.work) || 0;
+        var cellsSum = Math.round(qty * unitPrice);
+        var cost = Math.round(cellsSum + extra);
+        var price = Math.round(cost + work);
+        var margin = price > 0 ? Math.round((work / price) * 100) : 0;
+        return {
+          cell: cell,
+          unitPrice: unitPrice,
+          qty: qty,
+          cellsSum: cellsSum,
+          extra: extra,
+          work: work,
+          cost: cost,
+          price: price,
+          margin: margin
+        };
       }
 
       function compressImage(file, maxSide, quality) {
@@ -635,8 +961,9 @@
         });
       }
 
-      function apiCall(action, payload) {
+      function apiCall(action, payload, timeoutMs) {
         payload = payload || {};
+        timeoutMs = timeoutMs || 25000;
         if (!apiUrl || apiUrl.indexOf("script.google.com") === -1) {
           return Promise.reject(new Error("Встав коректне посилання Apps Script (закінчується на /exec)"));
         }
@@ -646,13 +973,18 @@
           if (Object.prototype.hasOwnProperty.call(payload, k)) bodyObj[k] = payload[k];
         }
 
+        var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        var timer = controller ? setTimeout(function() { controller.abort(); }, timeoutMs) : null;
+
         return fetch(apiUrl, {
           method: "POST",
           credentials: "omit",
           redirect: "follow",
+          signal: controller ? controller.signal : undefined,
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(bodyObj)
         }).then(function(resp) {
+          if (timer) clearTimeout(timer);
           return resp.text();
         }).then(function(text) {
           if (text && text.trim().charAt(0) === "{") {
@@ -662,6 +994,10 @@
           }
           throw new Error("Сервер повернув HTML замість даних. Перевір, щоб у розгортанні Apps Script було «Хто має доступ: Усі».");
         }).catch(function(err) {
+          if (timer) clearTimeout(timer);
+          if (err && err.name === "AbortError") {
+            throw new Error("Сервер не відповідає понад " + Math.round(timeoutMs / 1000) + " сек. Перевір інтернет або перезапусти застосунок.");
+          }
           var m = (err && err.message) ? err.message : String(err);
           if (m === "Failed to fetch" || m === "Load failed" || m.indexOf("NetworkError") !== -1) {
             throw new Error("Немає зв'язку з сервером. Перевір інтернет, посилання /exec та доступ «Усі» в Apps Script.");
@@ -675,7 +1011,7 @@
         if (photoCache[url]) return Promise.resolve(photoCache[url]);
         if (photoInFlight[url]) return photoInFlight[url];
 
-        photoInFlight[url] = apiCall("getPhoto", { url: url }).then(function(dataUrl) {
+        photoInFlight[url] = apiCall("getPhoto", { url: url }, 30000).then(function(dataUrl) {
           photoCache[url] = dataUrl;
           delete photoInFlight[url];
           return dataUrl;
@@ -732,16 +1068,19 @@
         });
       }
 
-      function updateKPI() {
-        var active = 0, revenue = 0, profit = 0;
+      function updateFilterCounts() {
+        var cWork = 0, cWait = 0, cReady = 0, cDone = 0;
         allOrders.forEach(function(o) {
-          if (o.status === "В роботі" || o.status === "Очікує запчастини") active++;
-          revenue += Number(o.price) || 0;
-          profit += Number(o.profit) || 0;
+          if (o.status === "В роботі") cWork++;
+          else if (o.status === "Очікує запчастини") cWait++;
+          else if (o.status === "Готово") cReady++;
+          else if (o.status === "Виконано") cDone++;
         });
-        document.getElementById("kpiActive").textContent = active;
-        document.getElementById("kpiRevenue").textContent = fmtMoney(revenue);
-        document.getElementById("kpiProfit").textContent = fmtMoney(profit);
+        document.getElementById("cntAll").textContent = allOrders.length;
+        document.getElementById("cntWork").textContent = cWork;
+        document.getElementById("cntWait").textContent = cWait;
+        document.getElementById("cntReady").textContent = cReady;
+        document.getElementById("cntDone").textContent = cDone;
       }
 
       function getStatusClass(st) {
@@ -808,6 +1147,12 @@
           var profNum = Number(o.profit) || 0;
           var profClass = profNum < 0 ? "money-profit neg" : "money-profit";
 
+          var moneyHtml = showFinance
+            ? ('<span style="color: var(--muted);">Ціна: ' + fmtMoney(o.price) + ' | Собівартість: ' + fmtMoney(o.cost) + '</span>' +
+               '<span class="' + profClass + '">' + fmtProfit(profNum) + '</span>')
+            : ('<span style="color: var(--muted);">Ціна: <strong style="color:var(--text);">' + fmtMoney(o.price) + '</strong></span>' +
+               '<button type="button" class="money-mask-btn reveal-fin-btn">•••</button>');
+
           return '<div class="order-card">' +
             '<div class="card-head">' +
               '<div class="service-title">' + escapeHtml(o.service || "Без опису послуги") + '</div>' +
@@ -830,28 +1175,47 @@
               '<a href="' + vbLink + '" class="act-btn vb ' + disClass + '">💬 Viber</a>' +
               '<button class="act-btn edit-btn" data-id="' + safeId + '">✏️</button>' +
             '</div>' +
-            '<div class="money-row">' +
-              '<span style="color: var(--muted);">Ціна: ' + fmtMoney(o.price) + ' | Собівартість: ' + fmtMoney(o.cost) + '</span>' +
-              '<span class="' + profClass + '">' + fmtProfit(profNum) + '</span>' +
-            '</div>' +
+            '<div class="money-row">' + moneyHtml + '</div>' +
           '</div>';
         }).join("");
 
         hydrateCardThumbnails();
       }
 
-      function loadOrders(isLogin) {
+      function loadData(isLogin) {
         var btn = document.getElementById("loginBtn");
         document.getElementById("ordersList").innerHTML = '<div class="loader">Синхронізація з таблицею «пайка»...</div>';
-        apiCall("getOrders").then(function(data) {
+
+        apiCall("getInitData").then(function(res) {
+          backendHasSettings = true;
           btn.disabled = false;
           btn.textContent = "Увійти";
           safeSet(PIN_STORAGE_KEY, userPin);
           safeSet(API_STORAGE_KEY, apiUrl);
           document.getElementById("lockScreen").style.display = "none";
-          allOrders = data || [];
-          updateKPI();
+          allOrders = (res && res.orders) ? res.orders : [];
+          if (res && res.settings && Array.isArray(res.settings.cells) && Array.isArray(res.settings.templates)) {
+            appSettings = res.settings;
+          }
+          updateFilterCounts();
           renderOrders();
+        }).catch(function(err) {
+          var msg = (err && err.message) ? err.message : "";
+          if (msg.indexOf("Невідома дія") !== -1) {
+            backendHasSettings = false;
+            return apiCall("getOrders").then(function(data) {
+              btn.disabled = false;
+              btn.textContent = "Увійти";
+              safeSet(PIN_STORAGE_KEY, userPin);
+              safeSet(API_STORAGE_KEY, apiUrl);
+              document.getElementById("lockScreen").style.display = "none";
+              allOrders = data || [];
+              updateFilterCounts();
+              renderOrders();
+              showToast("⚠️ Онови Код.gs в Apps Script для збереження шаблонів");
+            });
+          }
+          throw err;
         }).catch(function(err) {
           btn.disabled = false;
           btn.textContent = "Увійти";
@@ -886,15 +1250,91 @@
         btn.disabled = true;
         btn.textContent = "Перевірка...";
         userPin = pinVal;
-        loadOrders(true);
+        loadData(true);
+      }
+
+      function populateCellSelect(selectEl, selectedId) {
+        var html = '<option value="">— Без елементів (фікс. витрати) —</option>';
+        (appSettings.cells || []).forEach(function(c) {
+          var sel = String(c.id) === String(selectedId) ? " selected" : "";
+          html += '<option value="' + escapeHtml(c.id) + '"' + sel + '>' +
+            escapeHtml(c.name) + ' (' + fmtMoney(c.price) + '/шт)</option>';
+        });
+        selectEl.innerHTML = html;
+      }
+
+      function renderOrderTemplateStrip(activeTplId) {
+        var strip = document.getElementById("orderTplStrip");
+        var list = appSettings.templates || [];
+        if (!list.length) {
+          strip.innerHTML = '<span style="font-size:12px; color:var(--muted);">Немає шаблонів — додай їх у ⚙️ Налаштування</span>';
+          return;
+        }
+        strip.innerHTML = list.map(function(t) {
+          var calc = calcTemplate(t);
+          var act = (String(t.id) === String(activeTplId)) ? " active" : "";
+          return '<button type="button" class="tpl-pill' + act + '" data-tid="' + escapeHtml(t.id) + '">' +
+            '<span>' + escapeHtml(t.name) + '</span>' +
+            '<span class="tpl-p">' + fmtMoney(calc.price) + '</span>' +
+          '</button>';
+        }).join("");
+      }
+
+      function applyTemplateToOrder(tplId) {
+        var tpl = (appSettings.templates || []).find(function(x) { return String(x.id) === String(tplId); });
+        if (!tpl) return;
+        var calc = calcTemplate(tpl);
+
+        document.getElementById("fService").value = tpl.service || tpl.name || "";
+        document.getElementById("fCost").value = calc.cost;
+        document.getElementById("fPrice").value = calc.price;
+
+        var commentEl = document.getElementById("fComment");
+        if (!commentEl.value.trim() || commentEl.value.trim() === lastAutoComment) {
+          commentEl.value = tpl.comment || "";
+          lastAutoComment = tpl.comment || "";
+        }
+
+        populateCellSelect(document.getElementById("qcCell"), tpl.cellId || "");
+        document.getElementById("qcQty").value = calc.qty;
+        document.getElementById("qcExtra").value = calc.extra;
+        document.getElementById("qcWork").value = calc.work;
+
+        document.getElementById("fCost").classList.add("tpl-warn");
+        document.getElementById("fPrice").classList.add("tpl-warn");
+        document.getElementById("tplHint").style.display = "block";
+
+        renderOrderTemplateStrip(tplId);
+        calcPreview();
+      }
+
+      function recalcFromQuickCalc() {
+        var cellId = document.getElementById("qcCell").value;
+        var qty = Math.max(0, Number(document.getElementById("qcQty").value) || 0);
+        var extra = Number(document.getElementById("qcExtra").value) || 0;
+        var work = Number(document.getElementById("qcWork").value) || 0;
+        var cell = cellId ? findCell(cellId) : null;
+        var unit = cell ? (Number(cell.price) || 0) : 0;
+
+        var cost = Math.round(qty * unit + extra);
+        var price = Math.round(cost + work);
+
+        document.getElementById("fCost").value = cost;
+        document.getElementById("fPrice").value = price;
+        document.getElementById("fCost").classList.remove("tpl-warn");
+        document.getElementById("fPrice").classList.remove("tpl-warn");
+        document.getElementById("tplHint").style.display = "none";
+        calcPreview();
       }
 
       function calcPreview() {
         var p = Number(document.getElementById("fPrice").value) || 0;
         var c = Number(document.getElementById("fCost").value) || 0;
+        var diff = p - c;
+        var margin = p > 0 ? Math.round((diff / p) * 100) : 0;
         var el = document.getElementById("profitPreview");
-        el.textContent = "Чистий прибуток: " + fmtMoney(p - c);
-        el.style.color = (p - c) < 0 ? "var(--red)" : "var(--green)";
+        el.textContent = "Чистий прибуток: " + fmtMoney(diff) + (p > 0 ? (" (" + margin + "%)") : "");
+        el.style.color = diff < 0 ? "var(--red)" : "var(--green)";
       }
 
       function resetPhotoUI(existingUrl) {
@@ -938,6 +1378,18 @@
 
       function openModal(order) {
         document.getElementById("orderModal").classList.add("open");
+        document.getElementById("fCost").classList.remove("tpl-warn");
+        document.getElementById("fPrice").classList.remove("tpl-warn");
+        document.getElementById("tplHint").style.display = "none";
+        document.getElementById("quickCalcBox").classList.remove("open");
+        lastAutoComment = "";
+
+        renderOrderTemplateStrip("");
+        populateCellSelect(document.getElementById("qcCell"), (appSettings.cells[0] && appSettings.cells[0].id) || "");
+        document.getElementById("qcQty").value = 0;
+        document.getElementById("qcExtra").value = 0;
+        document.getElementById("qcWork").value = 0;
+
         if (order) {
           document.getElementById("modalTitle").textContent = "Редагувати замовлення";
           document.getElementById("editId").value = order.id;
@@ -993,11 +1445,12 @@
           removePhoto: removeExistingPhoto
         };
 
-        apiCall("saveOrder", { order: order }).then(function(data) {
+        apiCall("saveOrder", { order: order }, 35000).then(function(data) {
           allOrders = data || [];
-          updateKPI();
+          updateFilterCounts();
           renderOrders();
           closeModal();
+          showToast("✅ Замовлення збережено");
         }).catch(function(err) {
           alert("Помилка збереження: " + err.message);
         }).finally(function() {
@@ -1011,11 +1464,225 @@
         if (!id || !confirm("Видалити це замовлення з таблиці назавжди?")) return;
         apiCall("deleteOrder", { id: id }).then(function(data) {
           allOrders = data || [];
-          updateKPI();
+          updateFilterCounts();
           renderOrders();
           closeModal();
+          showToast("🗑 Замовлення видалено");
         }).catch(function(err) {
           alert("Помилка видалення: " + err.message);
+        });
+      }
+
+      function openSettingsModal() {
+        document.getElementById("settingsModal").classList.add("open");
+        document.getElementById("sysApiUrl").value = apiUrl;
+        document.getElementById("sysSyncInfo").textContent = backendHasSettings
+          ? "Шаблони та ціни банок синхронізуються з аркушем «Шаблони» у Google Таблиці «пайка»."
+          : "⚠️ Увага: твій Код.gs ще старий — онови його в Apps Script (нова версія розгортання), щоб зміни шаблонів зберігалися в таблиці.";
+        closeTplEditor();
+        renderSettingsTemplates();
+        renderSettingsCells();
+      }
+
+      function closeSettingsModal() {
+        document.getElementById("settingsModal").classList.remove("open");
+      }
+
+      function switchSettingsTab(tabName) {
+        var btns = document.querySelectorAll("#settingsTabs .tab-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabName);
+        }
+        var panes = document.querySelectorAll("#settingsModal .tab-pane");
+        for (var j = 0; j < panes.length; j++) {
+          panes[j].classList.toggle("active", panes[j].id === ("tab-" + tabName));
+        }
+      }
+
+      function persistSettings(newSettings, successMsg) {
+        return apiCall("saveSettings", { settings: newSettings }).then(function(saved) {
+          backendHasSettings = true;
+          appSettings = saved || newSettings;
+          renderSettingsTemplates();
+          renderSettingsCells();
+          showToast(successMsg || "✅ Налаштування збережено");
+        }).catch(function(err) {
+          alert("Не вдалося зберегти налаштування: " + err.message);
+          throw err;
+        });
+      }
+
+      function renderSettingsTemplates() {
+        var wrap = document.getElementById("tplSettingsList");
+        var list = appSettings.templates || [];
+        if (!list.length) {
+          wrap.innerHTML = '<div class="loader" style="padding:24px;">Шаблонів ще немає</div>';
+          return;
+        }
+        wrap.innerHTML = list.map(function(t) {
+          var c = calcTemplate(t);
+          var cellLine = c.cell
+            ? (c.qty + "× " + escapeHtml(c.cell.name) + " (" + c.unitPrice + " ₴) + " + c.extra + " ₴ дод.")
+            : ("Без банок • дод. витрати " + c.extra + " ₴");
+          var marginColor = c.margin < 30 ? "var(--amber)" : "var(--green)";
+
+          return '<div class="tpl-item-card">' +
+            '<div class="tpl-item-top">' +
+              '<div>' +
+                '<div class="tpl-item-title">' + escapeHtml(t.name) + '</div>' +
+                '<div class="tpl-item-sub">' + escapeHtml(t.service) + '</div>' +
+              '</div>' +
+              '<div class="tpl-item-actions">' +
+                '<button type="button" class="sm-btn tpl-edit-btn" data-tid="' + escapeHtml(t.id) + '">✏️</button>' +
+                '<button type="button" class="sm-btn del tpl-del-btn" data-tid="' + escapeHtml(t.id) + '">🗑</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="tpl-item-sub">' + cellLine + '</div>' +
+            '<div class="tpl-item-math">' +
+              '<span style="color:var(--muted);">Собів: <strong>' + fmtMoney(c.cost) + '</strong> • Робота: <strong style="color:' + marginColor + ';">+' + fmtMoney(c.work) + '</strong> (' + c.margin + '%)</span>' +
+              '<span style="color:#60a5fa; font-weight:700;">' + fmtMoney(c.price) + '</span>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      function updateTplEditorPreview() {
+        var fakeTpl = {
+          cellId: document.getElementById("tCellId").value,
+          qty: document.getElementById("tQty").value,
+          extra: document.getElementById("tExtra").value,
+          work: document.getElementById("tWork").value
+        };
+        var c = calcTemplate(fakeTpl);
+        var warn = (c.price > 0 && c.margin < 30) ? " ⚠️ Низька маржа!" : "";
+        document.getElementById("tplLivePreview").innerHTML =
+          'Банки: <strong>' + fmtMoney(c.cellsSum) + '</strong> + Дод: <strong>' + fmtMoney(c.extra) + '</strong> = Собівартість <strong>' + fmtMoney(c.cost) + '</strong><br>' +
+          'Ціна для клієнта: <strong style="color:#fff; font-size:14px;">' + fmtMoney(c.price) + '</strong> • Прибуток: <strong>+' + fmtMoney(c.work) + '</strong> (' + c.margin + '%)' + warn;
+      }
+
+      function openTplEditor(tpl) {
+        var box = document.getElementById("tplEditorBox");
+        box.classList.add("open");
+        document.getElementById("btnAddTpl").style.display = "none";
+
+        if (tpl) {
+          document.getElementById("tplEditorTitle").textContent = "Редагувати шаблон";
+          document.getElementById("tEditId").value = tpl.id;
+          document.getElementById("tName").value = tpl.name || "";
+          document.getElementById("tService").value = tpl.service || "";
+          populateCellSelect(document.getElementById("tCellId"), tpl.cellId || "");
+          document.getElementById("tQty").value = Number(tpl.qty) || 0;
+          document.getElementById("tExtra").value = Number(tpl.extra) || 0;
+          document.getElementById("tWork").value = Number(tpl.work) || 0;
+          document.getElementById("tComment").value = tpl.comment || "";
+        } else {
+          document.getElementById("tplEditorTitle").textContent = "Новий шаблон";
+          document.getElementById("tEditId").value = "";
+          document.getElementById("tName").value = "";
+          document.getElementById("tService").value = "";
+          populateCellSelect(document.getElementById("tCellId"), (appSettings.cells[0] && appSettings.cells[0].id) || "");
+          document.getElementById("tQty").value = 5;
+          document.getElementById("tExtra").value = 50;
+          document.getElementById("tWork").value = 350;
+          document.getElementById("tComment").value = "";
+        }
+        updateTplEditorPreview();
+      }
+
+      function closeTplEditor() {
+        document.getElementById("tplEditorBox").classList.remove("open");
+        document.getElementById("btnAddTpl").style.display = "block";
+      }
+
+      function saveTemplateFromEditor() {
+        var name = document.getElementById("tName").value.trim();
+        var service = document.getElementById("tService").value.trim();
+        if (!name || !service) {
+          alert("Вкажи назву кнопки та назву послуги");
+          return;
+        }
+        var editId = document.getElementById("tEditId").value;
+        var item = {
+          id: editId || ("t_" + Date.now().toString(36)),
+          name: name,
+          service: service,
+          cellId: document.getElementById("tCellId").value,
+          qty: Math.max(0, Number(document.getElementById("tQty").value) || 0),
+          extra: Number(document.getElementById("tExtra").value) || 0,
+          work: Number(document.getElementById("tWork").value) || 0,
+          comment: document.getElementById("tComment").value.trim()
+        };
+
+        var next = cloneObj(appSettings);
+        if (editId) {
+          var idx = next.templates.findIndex(function(x) { return String(x.id) === String(editId); });
+          if (idx !== -1) next.templates[idx] = item;
+          else next.templates.push(item);
+        } else {
+          next.templates.push(item);
+        }
+
+        var btn = document.getElementById("btnSaveTpl");
+        btn.disabled = true;
+        btn.textContent = "Збереження...";
+        persistSettings(next, "✅ Шаблон збережено").then(function() {
+          closeTplEditor();
+        }).catch(function() {}).finally(function() {
+          btn.disabled = false;
+          btn.textContent = "Зберегти";
+        });
+      }
+
+      function deleteTemplateById(tid) {
+        if (!confirm("Видалити цей шаблон?")) return;
+        var next = cloneObj(appSettings);
+        next.templates = next.templates.filter(function(x) { return String(x.id) !== String(tid); });
+        persistSettings(next, "🗑 Шаблон видалено").catch(function() {});
+      }
+
+      function renderSettingsCells() {
+        var wrap = document.getElementById("cellsSettingsList");
+        var list = appSettings.cells || [];
+        wrap.innerHTML = list.map(function(c) {
+          return '<div class="cell-row" data-cid="' + escapeHtml(c.id) + '">' +
+            '<input type="text" class="form-control cell-name-in" value="' + escapeHtml(c.name) + '" placeholder="Назва елемента">' +
+            '<input type="number" inputmode="decimal" class="form-control cell-price-in" value="' + (Number(c.price) || 0) + '" placeholder="₴/шт">' +
+            '<button type="button" class="sm-btn del cell-del-btn" style="padding:11px 11px;">✕</button>' +
+          '</div>';
+        }).join("");
+      }
+
+      function addEmptyCellRow() {
+        var wrap = document.getElementById("cellsSettingsList");
+        var row = document.createElement("div");
+        row.className = "cell-row";
+        row.setAttribute("data-cid", "c_" + Date.now().toString(36));
+        row.innerHTML =
+          '<input type="text" class="form-control cell-name-in" value="" placeholder="Напр: 21700 Samsung 40T">' +
+          '<input type="number" inputmode="decimal" class="form-control cell-price-in" value="0" placeholder="₴/шт">' +
+          '<button type="button" class="sm-btn del cell-del-btn" style="padding:11px 11px;">✕</button>';
+        wrap.appendChild(row);
+      }
+
+      function saveCellsFromUI() {
+        var rows = document.querySelectorAll("#cellsSettingsList .cell-row");
+        var newCells = [];
+        for (var i = 0; i < rows.length; i++) {
+          var cid = rows[i].getAttribute("data-cid") || ("c_" + i);
+          var cname = rows[i].querySelector(".cell-name-in").value.trim();
+          var cprice = Number(rows[i].querySelector(".cell-price-in").value) || 0;
+          if (!cname) continue;
+          newCells.push({ id: cid, name: cname, price: cprice });
+        }
+        var next = cloneObj(appSettings);
+        next.cells = newCells;
+
+        var btn = document.getElementById("btnSaveCells");
+        btn.disabled = true;
+        btn.textContent = "Збереження...";
+        persistSettings(next, "✅ Ціни елементів оновлено — шаблони перераховано").catch(function() {}).finally(function() {
+          btn.disabled = false;
+          btn.textContent = "Зберегти ціни елементів";
         });
       }
 
@@ -1095,6 +1762,22 @@
       var lastScrollY = 0;
       var mainHeader = document.getElementById("mainHeader");
       var searchInput = document.getElementById("searchInput");
+      var clearSearchBtn = document.getElementById("btnClearSearch");
+
+      function syncSearchClearBtn() {
+        clearSearchBtn.classList.toggle("visible", searchInput.value.length > 0);
+      }
+
+      searchInput.addEventListener("input", function() {
+        syncSearchClearBtn();
+        renderOrders();
+      });
+
+      clearSearchBtn.addEventListener("click", function() {
+        searchInput.value = "";
+        syncSearchClearBtn();
+        renderOrders();
+      });
 
       window.addEventListener("scroll", function() {
         var currentY = window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -1109,7 +1792,7 @@
         var diff = currentY - lastScrollY;
         if (Math.abs(diff) < 12) return;
 
-        if (diff > 0 && currentY > 90 && document.activeElement !== searchInput) {
+        if (diff > 0 && currentY > 70 && document.activeElement !== searchInput) {
           mainHeader.classList.add("header-hidden");
         } else if (diff < 0) {
           mainHeader.classList.remove("header-hidden");
@@ -1161,24 +1844,112 @@
         if (e.target === this) this.classList.remove("open");
       });
 
-      /* Налаштування сервера та вихід */
+      /* Події шаблонів і калькулятора у формі замовлення */
+      document.getElementById("orderTplStrip").addEventListener("click", function(e) {
+        var pill = e.target.closest(".tpl-pill");
+        if (!pill) return;
+        applyTemplateToOrder(pill.getAttribute("data-tid"));
+      });
+
+      document.getElementById("btnToggleQuickCalc").addEventListener("click", function() {
+        document.getElementById("quickCalcBox").classList.toggle("open");
+      });
+
+      document.getElementById("qcCell").addEventListener("change", recalcFromQuickCalc);
+      document.getElementById("qcQty").addEventListener("input", recalcFromQuickCalc);
+      document.getElementById("qcExtra").addEventListener("input", recalcFromQuickCalc);
+      document.getElementById("qcWork").addEventListener("input", recalcFromQuickCalc);
+
+      document.getElementById("fPrice").addEventListener("input", function() {
+        this.classList.remove("tpl-warn");
+        calcPreview();
+      });
+      document.getElementById("fCost").addEventListener("input", function() {
+        this.classList.remove("tpl-warn");
+        document.getElementById("tplHint").style.display = "none";
+        calcPreview();
+      });
+
+      /* Події модалки Налаштувань */
+      document.getElementById("btnSettings").addEventListener("click", openSettingsModal);
+      document.getElementById("btnCloseSettings").addEventListener("click", closeSettingsModal);
+      document.getElementById("settingsModal").addEventListener("click", function(e) {
+        if (e.target === this) closeSettingsModal();
+      });
+
+      document.getElementById("settingsTabs").addEventListener("click", function(e) {
+        var b = e.target.closest(".tab-btn");
+        if (!b) return;
+        switchSettingsTab(b.getAttribute("data-tab"));
+      });
+
+      document.getElementById("btnAddTpl").addEventListener("click", function() { openTplEditor(null); });
+      document.getElementById("btnCancelTpl").addEventListener("click", closeTplEditor);
+      document.getElementById("btnSaveTpl").addEventListener("click", saveTemplateFromEditor);
+
+      ["tCellId", "tQty", "tExtra", "tWork"].forEach(function(id) {
+        var el = document.getElementById(id);
+        el.addEventListener(id === "tCellId" ? "change" : "input", updateTplEditorPreview);
+      });
+
+      document.getElementById("tplSettingsList").addEventListener("click", function(e) {
+        var editB = e.target.closest(".tpl-edit-btn");
+        if (editB) {
+          var tid = editB.getAttribute("data-tid");
+          var found = (appSettings.templates || []).find(function(x) { return String(x.id) === String(tid); });
+          if (found) openTplEditor(found);
+          return;
+        }
+        var delB = e.target.closest(".tpl-del-btn");
+        if (delB) {
+          deleteTemplateById(delB.getAttribute("data-tid"));
+        }
+      });
+
+      document.getElementById("btnAddCellRow").addEventListener("click", addEmptyCellRow);
+      document.getElementById("btnSaveCells").addEventListener("click", saveCellsFromUI);
+      document.getElementById("cellsSettingsList").addEventListener("click", function(e) {
+        var del = e.target.closest(".cell-del-btn");
+        if (!del) return;
+        var row = del.closest(".cell-row");
+        if (row) row.remove();
+      });
+
+      document.getElementById("btnSaveSysUrl").addEventListener("click", function() {
+        var u = document.getElementById("sysApiUrl").value.trim();
+        if (!u || u.indexOf("script.google.com") === -1) {
+          alert("Встав коректне посилання Apps Script (/exec)");
+          return;
+        }
+        apiUrl = u;
+        safeSet(API_STORAGE_KEY, apiUrl);
+        closeSettingsModal();
+        loadData(false);
+        showToast("✅ Адресу сервера оновлено");
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", function() {
+        if (!confirm("Вийти з акаунта? На цьому пристрої доведеться ввести PIN ще раз.")) return;
+        safeDel(PIN_STORAGE_KEY);
+        userPin = "";
+        closeSettingsModal();
+        document.getElementById("pinInput").value = "";
+        document.getElementById("apiUrlInput").value = apiUrl;
+        document.getElementById("apiUrlWrap").style.display = "none";
+        document.getElementById("toggleApiBtn").style.display = "inline-block";
+        document.getElementById("pinError").style.display = "none";
+        document.getElementById("lockScreen").style.display = "flex";
+      });
+
+      /* Режим приватності та основні події */
+      document.getElementById("btnPrivacy").addEventListener("click", togglePrivacyMode);
+      updatePrivacyUI();
+
       document.getElementById("toggleApiBtn").addEventListener("click", function() {
         var w = document.getElementById("apiUrlWrap");
         w.style.display = (w.style.display === "none") ? "block" : "none";
       });
 
-      document.getElementById("btnLogout").addEventListener("click", function() {
-        if (!confirm("Вийти з акаунта або змінити адресу сервера?")) return;
-        safeDel(PIN_STORAGE_KEY);
-        userPin = "";
-        document.getElementById("pinInput").value = "";
-        document.getElementById("apiUrlInput").value = apiUrl;
-        document.getElementById("apiUrlWrap").style.display = "block";
-        document.getElementById("pinError").style.display = "none";
-        document.getElementById("lockScreen").style.display = "flex";
-      });
-
-      /* Основні події */
       var loginBtn = document.getElementById("loginBtn");
       loginBtn.addEventListener("click", unlockApp);
       document.getElementById("pinInput").addEventListener("keydown", function(e) {
@@ -1188,14 +1959,11 @@
         if (e.key === "Enter") document.getElementById("pinInput").focus();
       });
 
-      document.getElementById("btnRefresh").addEventListener("click", function() { loadOrders(false); });
+      document.getElementById("btnRefresh").addEventListener("click", function() { loadData(false); });
       document.getElementById("btnAdd").addEventListener("click", function() { openModal(null); });
       document.getElementById("btnCloseOrder").addEventListener("click", closeModal);
       document.getElementById("saveBtn").addEventListener("click", submitOrder);
       document.getElementById("deleteBtn").addEventListener("click", removeOrder);
-      document.getElementById("fPrice").addEventListener("input", calcPreview);
-      document.getElementById("fCost").addEventListener("input", calcPreview);
-      searchInput.addEventListener("input", renderOrders);
 
       document.getElementById("filterPills").addEventListener("click", function(e) {
         var pill = e.target.closest(".pill");
@@ -1213,7 +1981,7 @@
           var st = e.target.value;
           apiCall("updateOrderStatus", { id: id, status: st }).then(function(data) {
             allOrders = data || [];
-            updateKPI();
+            updateFilterCounts();
             renderOrders();
           }).catch(function(err) {
             alert("Помилка: " + err.message);
@@ -1222,6 +1990,11 @@
       });
 
       document.getElementById("ordersList").addEventListener("click", function(e) {
+        var revealBtn = e.target.closest(".reveal-fin-btn");
+        if (revealBtn) {
+          togglePrivacyMode();
+          return;
+        }
         var copyEl = e.target.closest(".phone-copy");
         if (copyEl) {
           var ph = copyEl.getAttribute("data-phone");
